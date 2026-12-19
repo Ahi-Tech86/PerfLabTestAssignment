@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="lib">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/task3/lib/jackson-core-2.22.4.jar!/" />
+      <root url="jar://$PROJECT_DIR$/task3/lib/jackson-annotations-2.22.jar!/" />
+      <root url="jar://$PROJECT_DIR$/task3/lib/jackson-databind-2.22.4.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
