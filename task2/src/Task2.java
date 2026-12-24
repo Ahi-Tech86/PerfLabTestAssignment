@@ -3,19 +3,26 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Main {
+public class Task2 {
     private static final int POINT_LIES_ON_THE_CIRCLE = 0;
     private static final int POINT_LIES_ON_THE_INSIDE = 1;
     private static final int POINT_LIES_ON_THE_OUTSIDE = 2;
 
+    private static final int MAX_POINTS_QUANTITY = 100;
+
     public static void main(String[] args) {
+        if (args.length != 2) {
+            System.err.println("Передано не корректное количество аргументов");
+            System.exit(1);
+        }
+
         String ellipseParametersFilePath = args[0];
         String pointsCoordinatesFilePath = args[1];
 
         Ellipse ellipse = readEllipseParameters(ellipseParametersFilePath);
-        List<Point> pointList = readPointCoordinates(pointsCoordinatesFilePath);
+        List<Point2d> pointList = readPointCoordinates(pointsCoordinatesFilePath);
 
-        for (Point point : pointList) {
+        for (Point2d point : pointList) {
             int position = getPointPosition(ellipse, point);
             System.out.println(position);
         }
@@ -26,11 +33,11 @@ public class Main {
             ((x-x0)^2) * b^2 + ((y-y0)^2) * a^2 = (a^2) * (b^2)
         где x0, y0 - координаты центра; a, b - радиусы эллипса; x, y - координаты точки
      */
-    private static int getPointPosition(Ellipse ellipse, Point point) {
-        BigDecimal xSubtraction = point.x().subtract(ellipse.getCenterX()); // x - x0
-        BigDecimal ySubtraction = point.y().subtract(ellipse.getCenterY()); // y - y0
-        BigDecimal a = ellipse.getRadiusA();
-        BigDecimal b = ellipse.getRadiusB();
+    private static int getPointPosition(Ellipse ellipse, Point2d point) {
+        BigDecimal xSubtraction = point.x.subtract(ellipse.centerX); // x - x0
+        BigDecimal ySubtraction = point.y.subtract(ellipse.centerY); // y - y0
+        BigDecimal a = ellipse.radiusA;
+        BigDecimal b = ellipse.radiusB;
 
         // ((x-x0)^2) * b^2 + ((y-y0)^2) * a^2
         BigDecimal leftSide = xSubtraction.pow(2).multiply(b.pow(2))
@@ -46,12 +53,9 @@ public class Main {
          */
         int compare = leftSide.compareTo(rightSide);
 
-        return switch (compare) {
-            case -1 -> POINT_LIES_ON_THE_INSIDE;
-            case 0 -> POINT_LIES_ON_THE_CIRCLE;
-            case 1 -> POINT_LIES_ON_THE_OUTSIDE;
-            default -> throw new IllegalStateException("Unexpected value: " + compare);
-        };
+        if (compare < 0) return POINT_LIES_ON_THE_INSIDE;
+        if (compare > 0) return POINT_LIES_ON_THE_OUTSIDE;
+        return POINT_LIES_ON_THE_CIRCLE;
     }
 
     private static Ellipse readEllipseParameters(String ellipseFilePath) {
@@ -73,13 +77,13 @@ public class Main {
             }
 
         } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException("Файл не был найден", e);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException("Произошла ошибка при чтении файла", e);
         }
 
         if (values.size() < 4) {
-            throw new RuntimeException("Недостаточно параметров для эллипса");
+            throw new IllegalArgumentException("Недостаточно параметров для эллипса");
         }
 
         return new Ellipse(
@@ -87,8 +91,8 @@ public class Main {
         );
     }
 
-    private static List<Point> readPointCoordinates(String pointsFilePath) {
-        List<Point> points = new ArrayList<>();
+    private static List<Point2d> readPointCoordinates(String pointsFilePath) {
+        List<Point2d> points = new ArrayList<>();
         File file = new File(pointsFilePath);
 
         try (BufferedReader bf = new BufferedReader(new FileReader(file))) {
@@ -102,24 +106,54 @@ public class Main {
                 String[] parts = line.split("\\s+");
 
                 if (parts.length != 2) {
-                    throw new RuntimeException("Строка должна содержать ровно 2 значения");
+                    throw new IllegalArgumentException("Строка должна содержать ровно 2 значения");
                 }
 
                 try {
                     BigDecimal x = new BigDecimal(parts[0]);
                     BigDecimal y = new BigDecimal(parts[1]);
-                    points.add(new Point(x, y));
+                    points.add(new Point2d(x, y));
                 } catch (NumberFormatException e) {
-                    throw new RuntimeException("Строка содержит нечисловые значения ", e);
+                    throw new IllegalArgumentException("Строка содержит нечисловые значения ", e);
                 }
             }
 
         } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException("Файл не был найден", e);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new IllegalArgumentException("Произошла ошибка при чтении файла", e);
         }
 
+        if (points.isEmpty())
+            throw new IllegalArgumentException("Файл должен содержать координаты хотя бы для одной точки");
+
+        if (points.size() > MAX_POINTS_QUANTITY)
+            throw new IllegalArgumentException("Файл содержит слишком много точек " + points.size());
+
         return points;
+    }
+
+    private static class Point2d {
+        private final BigDecimal x;
+        private final BigDecimal y;
+
+        public Point2d(BigDecimal x, BigDecimal y) {
+            this.x = x;
+            this.y = y;
+        }
+    }
+
+    private static class Ellipse {
+        private final BigDecimal centerX;
+        private final BigDecimal centerY;
+        private final BigDecimal radiusA;
+        private final BigDecimal radiusB;
+
+        public Ellipse(BigDecimal centerX, BigDecimal centerY, BigDecimal radiusA, BigDecimal radiusB) {
+            this.centerX = centerX;
+            this.centerY = centerY;
+            this.radiusA = radiusA;
+            this.radiusB = radiusB;
+        }
     }
 }

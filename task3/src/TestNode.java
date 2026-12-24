@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Node {
+public class TestNode {
     @JsonProperty("id")
     private int id;
 
@@ -17,7 +17,7 @@ public class Node {
 
     @JsonProperty("values")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<Node> values = new ArrayList<>();
+    private List<TestNode> values = new ArrayList<>();
 
     public int getId() {
         return id;
@@ -43,11 +43,11 @@ public class Node {
         this.value = value;
     }
 
-    public List<Node> getValues() {
+    public List<TestNode> getValues() {
         return values;
     }
 
-    public void setValues(List<Node> values) {
+    public void setValues(List<TestNode> values) {
         this.values = values;
     }
 }
